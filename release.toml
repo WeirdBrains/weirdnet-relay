@@ -1,20 +1,20 @@
 # weirdnet-relay release config for the shared WeirdBrains release script
-# (scripts/weirdnet_release.py, vendored byte-identical from weirdnet-project-helpers; never edit it).
+# (scripts/weirdnet-release/run, vendored byte-identical from weirdnet-project-helpers; never edit it).
 #
-#   python3 scripts/weirdnet_release.py --dry-run "Short summary"   # then without --dry-run
+#   scripts/weirdnet-release/run --dry-run "Short summary"   # then without --dry-run
 #
 # The push of tag vX.Y.Z runs .github/workflows/release.yml, which builds the tar.gz, .deb, .rpm
 # and .pkg.tar.zst files (x86_64 and aarch64), install-tests them, and creates the GitHub release
-# with `weirdnet_release.py github X.Y.Z`. Then the recipe goes to TAUR (see next).
+# with `weirdnet-release github X.Y.Z`. Then the recipe goes to TAUR (see next).
 #
 # weirdnet-net is released first from its own repo; the relay pins the published version.
-helpers = "0.3.2"
+helpers = "0.5.0"
 project = "weirdnet-relay"
 timezone = "America/New_York"
 next = [
   "watch the Release workflow: gh run list -R WeirdBrains/weirdnet-relay --workflow release.yml -L 1",
-  "check the files: python3 scripts/weirdnet_release.py assets {version}",
-  "TAUR (skip if the Release workflow's taur job uploaded it): python3 scripts/weirdnet_release.py taur {version} --dry-run, then without --dry-run",
+  "check the files: scripts/weirdnet-release/run assets {version}",
+  "TAUR (skip if the Release workflow's taur job uploaded it): scripts/weirdnet-release/run taur {version} --dry-run, then without --dry-run",
 ]
 
 [[files]]
@@ -84,7 +84,7 @@ os = "ios"
 opt_out = "a server; no mobile app"
 
 # The Arch recipe for TAUR (https://pkg.taur.weirdbrains.com), written for the release by
-# packaging/arch/recipe.py with the sha256sums of the published tarballs (the committed
+# packaging/arch/recipe.sh with the sha256sums of the published tarballs (the committed
 # packaging/arch/PKGBUILD is a template). Needs `taurctl login` (TAUR_SERVER set to the server).
 [taur]
 org = "WeirdBrains"
@@ -92,7 +92,7 @@ org = "WeirdBrains"
 [[taur.packages]]
 name = "weirdnet-relay"
 dir = "{work}/weirdnet-relay"
-prepare = ["python3 packaging/arch/recipe.py {version} {work}/weirdnet-relay"]
+prepare = ["packaging/arch/recipe.sh {version} {work}/weirdnet-relay"]
 srcinfo = "generate"
 
 # Used by the Release workflow once the files are in dist/.

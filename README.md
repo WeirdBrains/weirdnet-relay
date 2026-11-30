@@ -179,7 +179,7 @@ publish the page. `v` only changes on a breaking change.
     packaging/arch/build.sh VERSION x86_64     # on Arch, with base-devel; also the TAUR recipe
     packaging/test-install.sh rpm|arch FILE    # the install test CI runs in containers
 
-Releases go through the shared [WeirdBrains](https://weirdbrains.com) release script, `scripts/weirdnet_release.py`
+Releases go through the shared [WeirdBrains](https://weirdbrains.com) release script, `scripts/weirdnet-release/run`
 (configured in `release.toml`); the Release workflow builds the packages for the tag and
 attaches them to the GitHub release. Edition 2024, Rust 1.99+. `cargo test` includes a loopback test that runs a real relay over
 TCP, reserves a slot, carries a 1 MiB answer through the circuit and asks for the info.

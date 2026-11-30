@@ -1,9 +1,9 @@
 name: Release
 # Builds the tar.gz, .deb, .rpm and Arch .pkg.tar.zst files (x86_64 and aarch64) for a release
 # tag, install-tests them (Ubuntu with systemd, Fedora and Arch containers), creates the GitHub
-# release with the shared release script (`weirdnet_release.py github`), then uploads the Arch
+# release with the shared release script (`weirdnet-release github`), then uploads the Arch
 # recipe to TAUR when the TAUR_TOKEN secret is set. Runs on a pushed v* tag (made by
-# `python3 scripts/weirdnet_release.py`) or by hand for an existing tag.
+# `scripts/weirdnet-release/run`) or by hand for an existing tag.
 on:
   push:
     tags: ["v*"]
@@ -82,7 +82,7 @@ jobs:
         run: |
           V="${VERSION#v}"
           docker run --rm -v "$PWD:/src" -w /src fedora:latest sh -c "dnf install -y -q rpm-build && packaging/rpm/build.sh $V x86_64 aarch64"
-          docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c "pacman -Syu --noconfirm --needed -q base-devel python && packaging/arch/build.sh $V x86_64 aarch64"
+          docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c "pacman -Syu --noconfirm --needed -q base-devel && packaging/arch/build.sh $V x86_64 aarch64"
           sudo chown -R "$(id -u)" dist
           ls -l dist
       - name: Install test (Fedora, Arch)
@@ -121,6 +121,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v5
         with:
           path: dist
@@ -128,7 +129,7 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/weirdnet_release.py github "${VERSION#v}"
+        run: scripts/weirdnet-release/run github "${VERSION#v}"
       - name: Sign SHA256SUMS (minisign)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -150,7 +151,7 @@ jobs:
 
   # The Arch recipe to TAUR (https://pkg.taur.weirdbrains.com) as the WeirdBrains org. Needs the
   # TAUR_TOKEN secret: a taurctl session token for an account in that org (sessions last 30 days).
-  # Without it this is skipped; publish by hand: python3 scripts/weirdnet_release.py taur VERSION.
+  # Without it this is skipped; publish by hand: scripts/weirdnet-release/run taur VERSION.
   taur:
     needs: release
     runs-on: ubuntu-24.04
@@ -158,6 +159,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
       - name: Upload the recipe
         env:
           TAUR_TOKEN: ${{ secrets.TAUR_TOKEN }}
@@ -165,7 +167,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$TAUR_TOKEN" ]; then
-            echo "::notice::TAUR_TOKEN is not set; upload the recipe with: python3 scripts/weirdnet_release.py taur ${VERSION#v}"
+            echo "::notice::TAUR_TOKEN is not set; upload the recipe with: scripts/weirdnet-release/run taur ${VERSION#v}"
             exit 0
           fi
           # taurctl from a pinned TAUR release.
@@ -176,4 +178,4 @@ jobs:
           export PATH="$PWD/taur-1.11.0:$PATH" TAURCTL_CONFIG_DIR="$RUNNER_TEMP/taurctl"
           mkdir -m 700 "$TAURCTL_CONFIG_DIR"
           (umask 077; printf '%s' "$TAUR_TOKEN" > "$TAURCTL_CONFIG_DIR/token")
-          python3 scripts/weirdnet_release.py taur "${VERSION#v}" --yes
+          scripts/weirdnet-release/run taur "${VERSION#v}" --yes

@@ -13,7 +13,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - run: python3 scripts/weirdnet_release.py validate
+      - run: scripts/weirdnet-release/run validate
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
@@ -51,7 +51,7 @@ jobs:
           mkdir /tmp/a && tar -C /tmp/a -xzf /tmp/t.tgz && mv "/tmp/a/weirdnet-relay-$V-x86_64-linux" "/tmp/a/weirdnet-relay-$V-aarch64-linux"
           tar -C /tmp/a -czf "dist/weirdnet-relay-$V-aarch64-linux.tar.gz" "weirdnet-relay-$V-aarch64-linux"
           docker run --rm -v "$PWD:/src" -w /src fedora:latest sh -c "dnf install -y -q rpm-build && packaging/rpm/build.sh $V x86_64 aarch64"
-          docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c "pacman -Syu --noconfirm --needed -q base-devel python && packaging/arch/build.sh $V x86_64 aarch64"
+          docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c "pacman -Syu --noconfirm --needed -q base-devel && packaging/arch/build.sh $V x86_64 aarch64"
           ls -l dist
       - name: Install test (Fedora)
         run: docker run --rm -v "$PWD:/src" -w /src fedora:latest packaging/test-install.sh rpm "dist/weirdnet-relay-$V-1.x86_64.rpm"
