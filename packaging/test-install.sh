@@ -9,7 +9,7 @@ set -eu
 KIND=$1 PKG=$2
 case "$KIND" in
   rpm)  list() { rpm -qlp "$1"; }; install_() { dnf install -y -q "$1"; }; again() { rpm -Uvh --replacepkgs --nosignature "$1"; }; remove() { dnf remove -y -q weirdnet-relay; } ;;
-  arch) list() { pacman -Qlpq "$1"; }; install_() { pacman -U --noconfirm "$1"; }; again() { pacman -U --noconfirm "$1"; }; remove() { pacman -R --noconfirm weirdnet-relay; } ;;
+  arch) list() { pacman -Qlpq "$1"; }; install_() { pacman -Sy --noconfirm >/dev/null && pacman -U --noconfirm "$1"; }; again() { pacman -U --noconfirm "$1"; }; remove() { pacman -R --noconfirm weirdnet-relay; } ;;
   *) echo "kind is rpm or arch" >&2; exit 2 ;;
 esac
 fail() { echo "FAIL: $*" >&2; exit 1; }

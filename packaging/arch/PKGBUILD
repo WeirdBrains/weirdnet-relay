@@ -11,7 +11,7 @@ pkgdesc='Weirdnet relay and bootstrap node (libp2p circuit relay v2, Kademlia, n
 arch=('x86_64' 'aarch64')
 url='https://github.com/WeirdBrains/weirdnet-relay'
 license=('BSD-3-Clause')
-depends=('glibc' 'gcc-libs' 'systemd')
+depends=('glibc' 'gcc-libs' 'systemd' 'libcrypto.so=3-64')
 backup=('etc/weirdnet-relay/relay.toml')
 options=('!strip' '!debug' '!lto')
 install=weirdnet-relay.install

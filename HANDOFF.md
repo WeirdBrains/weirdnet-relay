@@ -2,6 +2,10 @@
 
 Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay), newest first.
 
+## 2026-12-02: CI fixes for the packages job
+
+- Arch: the binary links `libcrypto.so.3`, and the Arch image now ships OpenSSL 4 (`libcrypto.so.4`), so the install test failed. The PKGBUILD now depends on `libcrypto.so=3-64` (provided by `openssl-3`, or by `openssl` before OpenSSL 4) and the install test syncs the package databases first so that dependency resolves.
+
 ## 2026-12-02: CI fix for the RPM job
 
 - The `packages` job failed on the Fedora image because `%{_unitdir}` is not defined without systemd-rpm-macros (it also failed on an earlier run, 2026-11-30, before the presence work). The spec now writes the unit to `%{_prefix}/lib/systemd/system` instead of using the macro.
