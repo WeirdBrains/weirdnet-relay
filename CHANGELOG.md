@@ -6,6 +6,8 @@ All notable changes to weirdnet-relay are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
 ### Added
 
 - `[presence]` (off by default): a presence directory on `/weirdnet/presence/1`, from the new weirdnet-presence crate. Nodes publish signed, short-lived records; anyone can page who is online for an app. Records stay in memory.
@@ -84,7 +86,8 @@ All notable changes to weirdnet-relay are listed here. The format follows
 - Deployment guide for relay.net.weirdbrains.com.
 - Example and packaged configs join Weirdnet through the [WeirdBrains](https://weirdbrains.com) public relay.
 
-[Unreleased]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.4.0...v0.5.0
