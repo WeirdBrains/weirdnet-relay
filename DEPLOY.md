@@ -229,6 +229,14 @@ under `[network] external`, then check and preview it the way `check-config` run
 with `-p LoadCredentialEncrypted=dns-token:/etc/weirdnet-relay/dns-token.cred` added and
 `ddns` instead of `check-config`. Restart the relay; it logs each record it writes.
 
+## 9. Presence directory (optional)
+
+Set `enabled = true` under `[presence]` in `/etc/weirdnet-relay/relay.toml` and restart. Records
+are held in memory only, so nothing else needs preparing and a restart empties the list (nodes
+publish again within 30 seconds). `max_records`, `publishes_per_minute`, `max_ttl_secs` and
+`max_page` set the limits. To refuse an identity, run `weirdnet-relay ban-identity <peer id>
+--reason "..."`; a running relay picks it up within seconds.
+
 ## Updating
 
 Install the new release's package the same way (`apt-get install`, `dnf install`,

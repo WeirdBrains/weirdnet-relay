@@ -73,6 +73,9 @@ fn bad_configs_are_refused() {
         ("[limits]\nmax_circuits = 0", "at least 1"),
         ("[http]\nlisten = \"nope\"", "host:port"),
         ("[log]\nformat = \"xml\"", "pretty"),
+        ("[presence]\nenabled = true\nmax_ttl_secs = 5", "max_ttl_secs"),
+        ("[presence]\nenabled = true\npublishes_per_minute = 0", "publishes_per_minute"),
+        ("[presence]\nenabled = true\nmax_page = 0", "max_page"),
         ("name = \"\"", "name"),
     ] {
         let err = Config::from_toml(toml).unwrap().validate().unwrap_err().to_string();
@@ -118,4 +121,12 @@ fn wss_and_forwarding_shape_the_node_config() {
     // a missing certificate shows up when the node config is built
     c.validate().unwrap();
     assert!(c.node_config().unwrap_err().to_string().contains("wss"));
+}
+
+#[test]
+fn presence_is_off_by_default_and_takes_its_limits_from_the_file() {
+    assert!(!Config::default().presence.enabled);
+    let c = Config::from_toml("[presence]\nenabled = true\nmax_records = 50\npublishes_per_minute = 2\nmax_ttl_secs = 90\nmax_page = 25").unwrap();
+    c.validate().unwrap();
+    assert_eq!((c.presence.max_records, c.presence.publishes_per_minute, c.presence.max_ttl_secs, c.presence.max_page), (50, 2, 90, 25));
 }

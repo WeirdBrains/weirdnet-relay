@@ -18,6 +18,7 @@ pub mod ddns;
 mod error;
 pub mod http;
 pub mod info;
+pub mod presence;
 pub mod relay;
 pub mod store;
 pub mod updates;

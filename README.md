@@ -121,6 +121,19 @@ passes payloads on unread, holds them briefly for a phone that just dropped off,
 wakes per handle. The protocol is in
 [weirdnet-push](https://github.com/WeirdBrains/weirdnet-push) (`relaywake`).
 
+## Presence
+
+`[presence]` (off by default) runs a presence directory on `/weirdnet/presence/1`, from the
+[weirdnet-presence](https://github.com/WeirdBrains/weirdnet-presence) crate. A node publishes a
+signed record that says it is online, away or busy, refreshes it before it expires (60 seconds,
+refreshed every 30) and anyone can page the list of who is online for an app. The relay checks
+the signature, the time window, the ban list and a rate limit per identity on every publish,
+keeps records in memory only, and never sees a status line, a project or a last-seen time:
+those go from node to node between trusted contacts. `weirdnet-relay ban-identity <peer id>`
+refuses an identity and drops its record; `unban-identity` and `banned-identities` undo and
+list. A running relay picks bans up within seconds. The info document's `presence` field and
+protocol list say whether it is on.
+
 ## Update announcements
 
 `[updates]` makes the relay a carrier for signed update announcements on

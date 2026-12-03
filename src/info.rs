@@ -60,6 +60,9 @@ pub struct RelayInfo {
     /// one org).
     #[serde(default)]
     pub updates: bool,
+    /// Whether the relay runs a presence directory on `/weirdnet/presence/1`.
+    #[serde(default)]
+    pub presence: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -183,6 +186,7 @@ impl RelayInfo {
             forwarding: cfg.forwarding.enabled,
             wake: cfg.wake.enabled,
             updates: cfg.updates.enabled && !cfg.updates.roots.is_empty(),
+            presence: cfg.presence.enabled,
         }
         .with_forwarding_protocol()
     }
@@ -193,6 +197,9 @@ impl RelayInfo {
         }
         if self.updates {
             self.protocols.push(weirdnet_update::announce::wire::PROTOCOL.into());
+        }
+        if self.presence {
+            self.protocols.push(weirdnet_presence::service::protocol().to_string());
         }
         if self.forwarding {
             self.protocols.push(weirdnet_net::ingress::GRANT_PROTOCOL.into());

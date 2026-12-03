@@ -2,6 +2,14 @@
 
 Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay), newest first.
 
+## 2026-12-02: `[presence]` directory (unreleased)
+
+- What changed: an optional `[presence]` section (off by default) runs the [weirdnet-presence](https://github.com/WeirdBrains/weirdnet-presence) 0.1.1 directory on `/weirdnet/presence/1` with its own two-thread runtime. New config (`max_records`, `publishes_per_minute`, `max_ttl_secs`, `max_page`, validated), a database migration (`presence_bans`), the `ban-identity`, `unban-identity` and `banned-identities` commands, a `sync_bans` pass in the five-second tick, and the info document's `presence` field and protocol entry. README, DEPLOY.md and the example config are updated.
+- Checks: `cargo fmt`, clippy with warnings denied, `cargo test` (new: config, store and a real-relay-on-loopback test that publishes, lists, refuses forged, too-long-lived and over-rate records, and applies and lifts a ban), `cargo doc` with warnings denied.
+- Not tested: a deployed relay, many publishers at load, the directory reached through a circuit.
+- Left: the relay page on the Weirdnet site still needs a `[presence]` paragraph (the site repo is not in this checkout).
+- Next: release 0.7.0 once CI is green.
+
 ## 2026-11-21: v0.6.1, public-content patch release
 
 - What changed: v0.6.1 republishes the 0.6 line with the public-content rules applied (Weird Brains LLC as the copyright holder, m3talsmith as the author, no machine details), on top of `53d3e36`. No code or API changes. Its exact pins move to the republished weirdnet-net 0.8.2, weirdnet-storage 0.1.1, weirdnet-push 0.1.1 and weirdnet-update 0.2.2.

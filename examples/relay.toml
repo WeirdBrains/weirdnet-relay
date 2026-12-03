@@ -87,6 +87,18 @@ hold_secs = 120        # wakes wait this long for a phone that just dropped off
 max_per_minute = 30    # per handle; more are dropped (battery protection)
 keepalive_secs = 60
 
+[presence]
+# A presence directory on /weirdnet/presence/1: nodes publish a signed record that says they are
+# online, away or busy and refresh it before it expires; anyone can page who is online for an
+# app. The relay checks every publish (signature, time window, ban list, a rate limit per
+# identity), keeps records in memory only and holds no status lines, projects or messages.
+# `weirdnet-relay ban-identity <peer id>` refuses an identity.
+enabled = false
+max_records = 20000
+publishes_per_minute = 6   # per identity
+max_ttl_secs = 120         # the longest a record may live; apps refresh every 30 s
+max_page = 500
+
 [updates]
 # Update announcements on /weirdnet/updates/1: publishers publish signed announcements here,
 # devices subscribe to the apps they run, and other relays follow. Only orgs listed in

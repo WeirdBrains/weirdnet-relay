@@ -54,6 +54,13 @@ CREATE TABLE update_envelopes (
   expires INTEGER NOT NULL
 );
 "#,
+    r#"
+CREATE TABLE presence_bans (
+  peer_id TEXT PRIMARY KEY,
+  reason TEXT NOT NULL,
+  banned_at INTEGER NOT NULL
+);
+"#,
 ];
 
 /// A site this relay doesn't forward.
@@ -62,6 +69,14 @@ pub struct RevokedSite {
     pub name: String,
     pub reason: String,
     pub revoked_at: i64,
+}
+
+/// An identity the presence directory refuses.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BannedIdentity {
+    pub peer_id: String,
+    pub reason: String,
+    pub banned_at: i64,
 }
 
 /// A peer the relay has seen.
@@ -171,6 +186,27 @@ impl Store {
         let c = self.conn();
         let mut st = c.prepare("SELECT name, reason, revoked_at FROM revoked_sites ORDER BY name")?;
         let rows = st.query_map([], |r| Ok(RevokedSite { name: r.get(0)?, reason: r.get(1)?, revoked_at: r.get(2)? }))?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    /// Refuse `peer_id` in the presence directory.
+    pub fn ban_identity(&self, peer_id: &str, reason: &str, now: i64) -> Result<()> {
+        self.conn().execute(
+            "INSERT INTO presence_bans (peer_id, reason, banned_at) VALUES (?1, ?2, ?3) ON CONFLICT(peer_id) DO UPDATE SET reason = ?2, banned_at = ?3",
+            params![peer_id, reason, now],
+        )?;
+        Ok(())
+    }
+
+    /// Allow `peer_id` in the presence directory again; whether it was banned.
+    pub fn unban_identity(&self, peer_id: &str) -> Result<bool> {
+        Ok(self.conn().execute("DELETE FROM presence_bans WHERE peer_id = ?1", [peer_id])? > 0)
+    }
+
+    pub fn banned_identities(&self) -> Result<Vec<BannedIdentity>> {
+        let c = self.conn();
+        let mut st = c.prepare("SELECT peer_id, reason, banned_at FROM presence_bans ORDER BY peer_id")?;
+        let rows = st.query_map([], |r| Ok(BannedIdentity { peer_id: r.get(0)?, reason: r.get(1)?, banned_at: r.get(2)? }))?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 

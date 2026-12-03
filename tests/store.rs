@@ -33,7 +33,7 @@ fn identities_are_stored_once() {
     s.init_node_identity(b"one", "p1").unwrap();
     s.init_node_identity(b"two", "p2").unwrap();
     assert_eq!(s.node_identity().unwrap().unwrap().1, "p1");
-    assert_eq!(s.schema_version().unwrap(), 4);
+    assert_eq!(s.schema_version().unwrap(), 5);
 }
 
 #[test]
@@ -83,4 +83,20 @@ fn revoked_sites_are_kept_and_cleared() {
     assert!(s.unrevoke_site("a.example.com").unwrap());
     assert!(!s.unrevoke_site("a.example.com").unwrap());
     assert_eq!(s.revoked_sites().unwrap().len(), 1);
+}
+
+#[test]
+fn banned_identities_are_kept_listed_and_lifted() {
+    let s = Store::open_in_memory().unwrap();
+    s.ban_identity("12D3KooWb", "spam", 10).unwrap();
+    s.ban_identity("12D3KooWa", "", 20).unwrap();
+    s.ban_identity("12D3KooWb", "more spam", 30).unwrap();
+    let all = s.banned_identities().unwrap();
+    assert_eq!(
+        all.iter().map(|b| (b.peer_id.as_str(), b.reason.as_str(), b.banned_at)).collect::<Vec<_>>(),
+        [("12D3KooWa", "", 20), ("12D3KooWb", "more spam", 30)]
+    );
+    assert!(s.unban_identity("12D3KooWa").unwrap());
+    assert!(!s.unban_identity("12D3KooWa").unwrap());
+    assert_eq!(s.banned_identities().unwrap().len(), 1);
 }

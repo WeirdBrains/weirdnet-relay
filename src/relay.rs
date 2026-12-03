@@ -55,6 +55,7 @@ pub struct Relay {
     info: InfoHandle,
     ingress: Option<Ingress>,
     wake: Option<crate::wake::WakeService>,
+    presence: Option<crate::presence::PresenceService>,
     updates: Option<crate::updates::UpdatesService>,
     ddns: Option<crate::ddns::DdnsService>,
 }
@@ -86,13 +87,20 @@ impl Relay {
             None
         };
         let wake = if forward && cfg.wake.enabled { Some(crate::wake::WakeService::start(&cfg.wake, &*node)?) } else { None };
+        let presence = if forward && cfg.presence.enabled {
+            let p = crate::presence::PresenceService::start(&cfg.presence, &node)?;
+            p.sync_bans(&store.banned_identities()?.into_iter().map(|b| b.peer_id).collect());
+            Some(p)
+        } else {
+            None
+        };
         let updates = if forward && cfg.updates.enabled {
             Some(crate::updates::UpdatesService::start(&cfg.updates, node.clone(), store.clone())?)
         } else {
             None
         };
         let ddns = if forward && cfg.ddns.enabled { Some(crate::ddns::DdnsService::start(&cfg, peer)?) } else { None };
-        let relay = Relay { cfg, node, store, info, ingress, wake, updates, ddns };
+        let relay = Relay { cfg, node, store, info, ingress, wake, presence, updates, ddns };
         relay.refresh();
         let i = relay.info.get();
         tracing::info!(peer_id = %i.peer_id, addrs = ?i.addrs, "relay started");
@@ -132,6 +140,19 @@ impl Relay {
         self.wake.as_ref()
     }
 
+    /// The presence directory, when `[presence]` is on.
+    pub fn presence(&self) -> Option<&crate::presence::PresenceService> {
+        self.presence.as_ref()
+    }
+
+    /// Bring the presence directory's ban list in line with the database (`ban-identity` and
+    /// `unban-identity` write there while the relay runs).
+    pub fn sync_bans(&self) -> Result<()> {
+        let Some(p) = &self.presence else { return Ok(()) };
+        p.sync_bans(&self.store.banned_identities()?.into_iter().map(|b| b.peer_id).collect());
+        Ok(())
+    }
+
     /// Update announcements, when on.
     pub fn updates(&self) -> Option<&crate::updates::UpdatesService> {
         self.updates.as_ref()
@@ -169,6 +190,7 @@ impl Relay {
 
     pub fn stop(mut self) {
         drop(self.wake.take());
+        drop(self.presence.take());
         drop(self.updates.take());
         drop(self.ddns.take());
         self.node.halt();

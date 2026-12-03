@@ -36,6 +36,7 @@ pub struct Config {
     pub wss: Wss,
     pub forwarding: Forwarding,
     pub wake: Wake,
+    pub presence: Presence,
     pub updates: Updates,
     pub ddns: Ddns,
     pub log: Log,
@@ -211,6 +212,29 @@ impl Default for Wake {
     }
 }
 
+/// The presence directory (`/weirdnet/presence/1`): which nodes of an app are online. Off by
+/// default. Records are signed by the node that publishes them, expire within `max_ttl_secs`
+/// and are kept in memory only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Presence {
+    pub enabled: bool,
+    /// The most records held at once; at the cap a new identity is refused until records expire.
+    pub max_records: usize,
+    /// Publishes accepted per identity per minute.
+    pub publishes_per_minute: usize,
+    /// The longest a record may live; publishers refresh before that.
+    pub max_ttl_secs: u32,
+    /// The most records in one page.
+    pub max_page: u32,
+}
+
+impl Default for Presence {
+    fn default() -> Self {
+        Presence { enabled: false, max_records: 20_000, publishes_per_minute: 6, max_ttl_secs: 120, max_page: 500 }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Network {
@@ -282,6 +306,7 @@ impl Default for Config {
             wss: Wss::default(),
             forwarding: Forwarding::default(),
             wake: Wake::default(),
+            presence: Presence::default(),
             updates: Updates::default(),
             ddns: Ddns::default(),
             log: Log::default(),
@@ -447,6 +472,18 @@ impl Config {
             }
             if !w.push.is_empty() && w.push_token_file.is_none() {
                 return Err(Error::Config("wake.push needs push_token_file".into()));
+            }
+        }
+        if self.presence.enabled {
+            let p = &self.presence;
+            if p.max_records == 0 || p.max_page == 0 || p.max_page > 2000 {
+                return Err(Error::Config("presence: max_records at least 1, max_page 1 to 2000".into()));
+            }
+            if !(1..=120).contains(&p.publishes_per_minute) {
+                return Err(Error::Config("presence.publishes_per_minute: 1 to 120".into()));
+            }
+            if !(10..=600).contains(&p.max_ttl_secs) {
+                return Err(Error::Config("presence.max_ttl_secs: 10 to 600".into()));
             }
         }
         if self.updates.enabled {

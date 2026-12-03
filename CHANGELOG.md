@@ -6,6 +6,12 @@ All notable changes to weirdnet-relay are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `[presence]` (off by default): a presence directory on `/weirdnet/presence/1`, from the new weirdnet-presence crate. Nodes publish signed, short-lived records; anyone can page who is online for an app. Records stay in memory.
+- `ban-identity`, `unban-identity` and `banned-identities` commands; the ban list is in the database and a running relay picks it up within seconds.
+- The info document's `presence` field and protocol list.
+
 ## [0.6.1] - 2026-11-21
 
 ### Changed

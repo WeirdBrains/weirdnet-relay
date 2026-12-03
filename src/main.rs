@@ -80,6 +80,17 @@ enum Cmd {
     UnrevokeSite { name: String },
     /// List revoked sites.
     RevokedSites,
+    /// Refuse a peer id in the presence directory (an abuse report, or the operator's own
+    /// call) and drop its record; a running relay picks it up within seconds.
+    BanIdentity {
+        peer_id: String,
+        #[arg(long, default_value = "")]
+        reason: String,
+    },
+    /// Allow a peer id in the presence directory again.
+    UnbanIdentity { peer_id: String },
+    /// List banned presence identities.
+    BannedIdentities,
     /// Show the DNS records `[ddns]` keeps for this relay's public address and what would
     /// change; `--apply` writes them.
     Ddns {
@@ -199,6 +210,27 @@ fn main() -> anyhow::Result<()> {
             }
             Ok(())
         }
+        Cmd::BanIdentity { peer_id, reason } => {
+            let p = peer_id.parse::<weirdnet_net::PeerId>().map_err(|e| anyhow::anyhow!("`{peer_id}` is not a peer id: {e}"))?.to_string();
+            open_store(&cfg)?.ban_identity(&p, &reason, weirdnet_net::now_ms())?;
+            println!("banned {p}");
+            Ok(())
+        }
+        Cmd::UnbanIdentity { peer_id } => {
+            let p = peer_id.parse::<weirdnet_net::PeerId>().map_err(|e| anyhow::anyhow!("`{peer_id}` is not a peer id: {e}"))?.to_string();
+            if open_store(&cfg)?.unban_identity(&p)? {
+                println!("{p} may publish presence again");
+            } else {
+                println!("{p} was not banned");
+            }
+            Ok(())
+        }
+        Cmd::BannedIdentities => {
+            for b in open_store(&cfg)?.banned_identities()? {
+                println!("{}\t{}\t{}", b.peer_id, b.banned_at, b.reason);
+            }
+            Ok(())
+        }
         Cmd::Ddns { apply } => ddns(cfg, apply),
         Cmd::Run => run(cfg),
     }
@@ -257,6 +289,9 @@ fn run(cfg: Config) -> anyhow::Result<()> {
                     relay.refresh();
                     if let Err(e) = relay.sync_revoked() {
                         tracing::warn!("revoked sites: {e}");
+                    }
+                    if let Err(e) = relay.sync_bans() {
+                        tracing::warn!("presence bans: {e}");
                     }
                     if !relay.running() {
                         tracing::error!("the node stopped");
