@@ -2,6 +2,13 @@
 
 Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay), newest first.
 
+## 2026-12-02: v0.7.0 released (`[presence]`)
+
+- Tag [v0.7.0](https://github.com/WeirdBrains/weirdnet-relay/releases/tag/v0.7.0), on [crates.io](https://crates.io/crates/weirdnet-relay/0.7.0), cut on green CI of the Arch package fix. The Release workflow (both builds, both package jobs, release and TAUR) finished green. Not deployed: the public relay still runs what it ran; `[presence]` is off by default.
+- The earlier `packages` failures (RPM macro, Arch OpenSSL 4) are fixed in the spec, the PKGBUILD and the install test; the workflow files were not changed (the box's token has no workflow scope).
+- Left: the relay page on [net.weirdbrains.com](https://net.weirdbrains.com/relay) (the `weirdnet-site` repo) needs a `[presence]` paragraph; deployment of 0.7.0 with `[presence]` on is an operator decision.
+- Next: nothing for this release.
+
 ## 2026-12-02: CI fixes for the packages job
 
 - Arch: the binary links `libcrypto.so.3`, and the Arch image now ships OpenSSL 4 (`libcrypto.so.4`), so the install test failed. The PKGBUILD now depends on `libcrypto.so=3-64` (provided by `openssl-3`, or by `openssl` before OpenSSL 4) and the install test syncs the package databases first so that dependency resolves.
