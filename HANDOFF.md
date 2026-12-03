@@ -2,12 +2,16 @@
 
 Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay), newest first.
 
+## 2026-12-02: CI fix for the RPM job
+
+- The `packages` job failed on the Fedora image because `%{_unitdir}` is not defined without systemd-rpm-macros (it also failed on an earlier run, 2026-11-30, before the presence work). The spec now writes the unit to `%{_prefix}/lib/systemd/system` instead of using the macro.
+
 ## 2026-12-02: `[presence]` directory (unreleased)
 
 - What changed: an optional `[presence]` section (off by default) runs the [weirdnet-presence](https://github.com/WeirdBrains/weirdnet-presence) 0.1.1 directory on `/weirdnet/presence/1` with its own two-thread runtime. New config (`max_records`, `publishes_per_minute`, `max_ttl_secs`, `max_page`, validated), a database migration (`presence_bans`), the `ban-identity`, `unban-identity` and `banned-identities` commands, a `sync_bans` pass in the five-second tick, and the info document's `presence` field and protocol entry. README, DEPLOY.md and the example config are updated.
 - Checks: `cargo fmt`, clippy with warnings denied, `cargo test` (new: config, store and a real-relay-on-loopback test that publishes, lists, refuses forged, too-long-lived and over-rate records, and applies and lifts a ban), `cargo doc` with warnings denied.
 - Not tested: a deployed relay, many publishers at load, the directory reached through a circuit.
-- Left: the relay page on the Weirdnet site still needs a `[presence]` paragraph (the site repo is not in this checkout).
+- Left: the relay page on the Weirdnet site still needs a `[presence]` paragraph (the site repo is `weirdnet-site`).
 - Next: release 0.7.0 once CI is green.
 
 ## 2026-11-21: v0.6.1, public-content patch release

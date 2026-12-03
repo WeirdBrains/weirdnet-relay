@@ -29,7 +29,7 @@ credential exists (see /usr/share/doc/weirdnet-relay/DEPLOY.md).
 
 %install
 install -Dm755 weirdnet-relay %{buildroot}%{_bindir}/weirdnet-relay
-install -Dm644 systemd/weirdnet-relay.service %{buildroot}%{_unitdir}/weirdnet-relay.service
+install -Dm644 systemd/weirdnet-relay.service %{buildroot}%{_prefix}/lib/systemd/system/weirdnet-relay.service
 install -Dm644 relay.toml %{buildroot}%{_sysconfdir}/weirdnet-relay/relay.toml
 install -Dm644 examples/relay.toml %{buildroot}%{_docdir}/weirdnet-relay/examples/relay.toml
 
@@ -38,7 +38,7 @@ install -Dm644 examples/relay.toml %{buildroot}%{_docdir}/weirdnet-relay/example
 %doc README.md DEPLOY.md CHANGELOG.md
 %{_docdir}/weirdnet-relay/examples/relay.toml
 %{_bindir}/weirdnet-relay
-%{_unitdir}/weirdnet-relay.service
+%{_prefix}/lib/systemd/system/weirdnet-relay.service
 %dir %{_sysconfdir}/weirdnet-relay
 %config(noreplace) %{_sysconfdir}/weirdnet-relay/relay.toml
 
