@@ -2,6 +2,13 @@
 
 Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay), newest first.
 
+## 2026-12-14: weirdnet-net 0.9 (release 0.8.0)
+
+- What changed: weirdnet-net `=0.8.2` → `=0.9.0` (and the `[[requires]]` pin in `release.toml`), weirdnet-presence 0.1.1 → 0.2.0, weirdnet-service 0.1 → 0.2.0; weirdnet-storage stays `=0.1.1`. No code changes were needed. Commit: the one that adds this entry.
+- Checks run: `cargo fmt --check`, `cargo clippy --locked --all-targets --all-features -- -D warnings`, `cargo test --locked --all-features` and `cargo test --locked`, against the published weirdnet-net 0.9 crates.
+- Not tested: live networks and devices.
+- What's left and next: release v0.8.0 with the release tool from this commit once CI is green, then update the version on the Weirdnet site.
+
 ## 2026-12-02: v0.7.0 released (`[presence]`)
 
 - Tag [v0.7.0](https://github.com/WeirdBrains/weirdnet-relay/releases/tag/v0.7.0), on [crates.io](https://crates.io/crates/weirdnet-relay/0.7.0), cut on green CI of the Arch package fix. The Release workflow (both builds, both package jobs, release and TAUR) finished green. Not deployed: the public relay still runs what it ran; `[presence]` is off by default.

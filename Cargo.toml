@@ -21,11 +21,11 @@ name = "weirdnet-relay"
 path = "src/main.rs"
 
 [dependencies]
-weirdnet-net = "=0.8.2"
+weirdnet-net = "=0.9.0"
 weirdnet-storage = { version = "=0.1.1", default-features = false }
 weirdnet-push = "=0.1.1"
-weirdnet-presence = "0.1.1"
-weirdnet-service = "0.1"
+weirdnet-presence = "0.2.0"
+weirdnet-service = "0.2.0"
 futures = "0.3"
 weirdnet-update = { version = "=0.2.2", features = ["wire"] }
 grindvakt-core = "=1.2.0"
