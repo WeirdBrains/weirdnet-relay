@@ -6,6 +6,8 @@ All notable changes to weirdnet-relay are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-14
+
 ### Changed
 
 - Built on weirdnet-net 0.9.0 (pinned, from 0.8.2), weirdnet-presence 0.2 and weirdnet-service 0.2. The relay's own protocols are unchanged.
@@ -90,7 +92,8 @@ All notable changes to weirdnet-relay are listed here. The format follows
 - Deployment guide for relay.net.weirdbrains.com.
 - Example and packaged configs join Weirdnet through the [WeirdBrains](https://weirdbrains.com) public relay.
 
-[Unreleased]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/WeirdBrains/weirdnet-relay/compare/v0.5.0...v0.6.0
