@@ -4,7 +4,7 @@ Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay
 
 ## 2026-12-14: weirdnet-net 0.9 (release 0.8.0)
 
-- What changed: weirdnet-net `=0.8.2` → `=0.9.0` (and the `[[requires]]` pin in `release.toml`), weirdnet-presence 0.1.1 → 0.2.0, weirdnet-service 0.1 → 0.2.0; weirdnet-storage stays `=0.1.1`. No code changes were needed. Commit: the one that adds this entry.
+- What changed: weirdnet-net `=0.8.2` → `=0.9.0` (and the `[[requires]]` pin in `release.toml`), weirdnet-presence 0.1.1 → 0.2.0, weirdnet-service 0.1 → 0.2.0; weirdnet-storage stays `=0.1.1`. No code changes were needed; the CHANGELOG line says only that the relay's own protocols are unchanged. Commits: this one and the one before it.
 - Checks run: `cargo fmt --check`, `cargo clippy --locked --all-targets --all-features -- -D warnings`, `cargo test --locked --all-features` and `cargo test --locked`, against the published weirdnet-net 0.9 crates.
 - Not tested: live networks and devices.
 - What's left and next: release v0.8.0 with the release tool from this commit once CI is green, then update the version on the Weirdnet site.

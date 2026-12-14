@@ -8,7 +8,7 @@ All notable changes to weirdnet-relay are listed here. The format follows
 
 ### Changed
 
-- Built on weirdnet-net 0.9.0 (pinned, from 0.8.2), weirdnet-presence 0.2 and weirdnet-service 0.2. The relay protocols are unchanged; peers on weirdnet-net 0.8 still use it.
+- Built on weirdnet-net 0.9.0 (pinned, from 0.8.2), weirdnet-presence 0.2 and weirdnet-service 0.2. The relay's own protocols are unchanged.
 
 ## [0.7.0] - 2026-12-02
 
