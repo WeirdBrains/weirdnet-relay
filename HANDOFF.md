@@ -2,6 +2,13 @@
 
 Running notes for [weirdnet-relay](https://github.com/WeirdBrains/weirdnet-relay), newest first.
 
+## 2026-12-14: v0.8.0 released
+
+- What changed: released v0.8.0 with the release tool from [78c3e44](https://github.com/WeirdBrains/weirdnet-relay/commit/78c3e440d149dfe53ef4384a34a45206af801d2d): release commit [7c9eba2](https://github.com/WeirdBrains/weirdnet-relay/commit/7c9eba25f90fc17b94221dc75830ece0a5cfe4c3), tag [v0.8.0](https://github.com/WeirdBrains/weirdnet-relay/releases/tag/v0.8.0), on [crates.io](https://crates.io/crates/weirdnet-relay/0.8.0) and [docs.rs](https://docs.rs/weirdnet-relay/0.8.0).
+- Checks run: the release tool checks before the commit; CI on the release commit passed (CI run 49376577967, CI run 49376577068, Release run 49376577362).
+- Not tested: live networks and devices.
+- What's left and next: nothing for this release; the Weirdnet site lists v0.8.0.
+
 ## 2026-12-14: weirdnet-net 0.9 (release 0.8.0)
 
 - What changed: weirdnet-net `=0.8.2` → `=0.9.0` (and the `[[requires]]` pin in `release.toml`), weirdnet-presence 0.1.1 → 0.2.0, weirdnet-service 0.1 → 0.2.0; weirdnet-storage stays `=0.1.1`. No code changes were needed; the CHANGELOG line says only that the relay's own protocols are unchanged. The `[[requires]]` pin in `release.toml` moved to 0.9.0 in a third commit (the first release attempt stopped before committing anything because it still read 0.8.2). Commits: this one and the two before it.
